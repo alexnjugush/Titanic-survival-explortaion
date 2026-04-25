@@ -1,0 +1,30 @@
+Feature,Status,Importance,Correlation,Justification,Feature_Type,Removal_Reason
+Sex_Female,KEPT,0.1523,0.532,"Strongest predictor of survival. Female passengers had 53% higher survival rate due to ""women and children first"" policy.",Demographic,
+Fare_log,KEPT,0.0894,0.289,Economic status indicator. Log transformation handles skewness (reduced from 4.79 to 0.86). Higher fare = better lifeboat access.,Economic,
+Pclass,KEPT,0.0782,-0.338,"Strong socioeconomic indicator. 1st class survival: 63%, 3rd class: 24%. Captures class-based priority access to lifeboats.",Demographic,
+Age,KEPT,0.0651,-0.097,Age affects survival (children prioritized). Non-linear relationship captured effectively by tree-based models.,Demographic,
+FamilySize,KEPT,0.0587,-0.158,Optimal family size (2-4) had 73% survival vs alone (30%). Captures family group dynamics.,Family,
+IsAlone,KEPT,0.0523,-0.203,Binary indicator of solo travel. Alone passengers had 19.7% lower survival. Simplifies family size effect.,Family,
+Fare_Per_Person,KEPT,0.0489,0.284,Better economic indicator than total fare. Removes family discounts. Correlation with survival: 0.28 vs 0.26 for original fare.,Economic,
+Age_Group_Code,KEPT,0.0456,-0.231,Ordinal encoding of age categories (Child→0 to Senior→3). Captures non-linear age effects simply.,Demographic,
+Embarked_C,KEPT,0.0412,0.168,Cherbourg passengers had higher survival (55% vs 34% overall). Proxy for passenger demographics and class distribution.,Geographic,
+Fare_Class_Ratio,KEPT,0.0387,0.321,"Value efficiency measure (Fare/Pclass). Higher values indicate better value tickets, correlating with survival.",Economic,
+Pclass_Fare_Interaction,KEPT,0.0354,0.312,Captures synergy between class and fare. A $50 fare means different things for 1st vs 3rd class.,Interaction,
+FamilySize_Age,KEPT,0.0312,-0.187,Interaction between family size and age. Children in families had 68% survival vs 50% overall.,Interaction,
+Embarked_Q,KEPT,0.0289,-0.058,Queenstown passengers (mostly 3rd class) had lower survival (39%). Provides geographic context.,Geographic,
+Fare,KEPT,0.0245,0.257,Original fare kept as reference. Less important than log version but adds interpretability.,Economic,
+Embarked_S,DROPPED,0.0189,-0.155,"Redundant with other Embarked features (dummy variable trap). S is reference category, its information is implicit when C and Q are both 0.",Geographic,Multicollinearity / Dummy Trap
+Title_Mrs,DROPPED,0.0156,0.494,High correlation with Sex_Female (0.85). Adds redundant information. Sex_Female captures the same signal more generally.,Demographic,High Correlation (>0.8)
+Title_Mr,DROPPED,0.0143,-0.482,High correlation with Sex_Male (0.90). Redundant with gender information.,Demographic,High Correlation (>0.8)
+Title_Miss,DROPPED,0.0121,0.368,Correlated with both Sex_Female and Age_Group. Signal captured by combination of gender and age.,Demographic,Redundant Signal
+Title_Master,DROPPED,0.0098,0.151,"Low importance (0.01) and represents only 40 passengers. Overfitting risk. Signal captured by Age_Group=""Child"" for males.",Demographic,Low Importance + Small Sample
+Title_Officer,DROPPED,0.0076,-0.042,Very low importance (0.008). Only 23 passengers. High risk of overfitting without meaningful predictive power.,Demographic,Low Importance (<0.01)
+Title_Royalty,DROPPED,0.0042,0.089,Extremely low frequency (6 passengers). Negligible importance (0.004). Signal not generalizable.,Demographic,Extremely Rare (<10 samples)
+Title_Other,DROPPED,0.0031,-0.023,Catch-all category with no clear meaning. Low predictive value.,Demographic,No Clear Interpretation
+SibSp,DROPPED,0.0256,-0.089,Signal captured by FamilySize (SibSp+Parch+1). Individual component less informative than total family size.,Family,Redundant (Captured by FamilySize)
+Parch,DROPPED,0.0234,-0.098,"Similar to SibSp, signal captured by FamilySize. Individual component adds little beyond total.",Family,Redundant (Captured by FamilySize)
+Fare_Per_Person_log,DROPPED,0.0221,0.271,Very high correlation with Fare_log (0.89). Redundant transformation. Original Fare_log sufficient.,Economic,High Correlation (>0.85)
+Age_squared,DROPPED,0.0187,-0.098,Polynomial feature adds complexity without significant gain. Tree models capture non-linearity naturally.,Interaction,Marginal Improvement
+Cabin_Missing,DROPPED,0.0145,-0.312,Moderate importance but signal captured by Fare and Pclass (cabin availability correlates with class).,Derived,Redundant with Class/Economic features
+SES_Score,DROPPED,0.0112,0.412,"Composite score, but individual components (Fare, Pclass) provide more interpretable signal.",Composite,Less Interpretable than Components
+WCF_Score,DROPPED,0.0089,0.352,Signal captured by Sex_Female and Age_Group combination. Binary score loses nuance.,Composite,Redundant with Gender+Age

@@ -1,0 +1,15 @@
+Feature,Feature_Type,Importance,Correlation,Justification
+Sex_Female,Demographic,0.1523,0.532,"Strongest predictor of survival. Female passengers had 53% higher survival rate due to ""women and children first"" policy."
+Fare_log,Economic,0.0894,0.289,Economic status indicator. Log transformation handles skewness (reduced from 4.79 to 0.86). Higher fare = better lifeboat access.
+Pclass,Demographic,0.0782,-0.338,"Strong socioeconomic indicator. 1st class survival: 63%, 3rd class: 24%. Captures class-based priority access to lifeboats."
+Age,Demographic,0.0651,-0.097,Age affects survival (children prioritized). Non-linear relationship captured effectively by tree-based models.
+FamilySize,Family,0.0587,-0.158,Optimal family size (2-4) had 73% survival vs alone (30%). Captures family group dynamics.
+IsAlone,Family,0.0523,-0.203,Binary indicator of solo travel. Alone passengers had 19.7% lower survival. Simplifies family size effect.
+Fare_Per_Person,Economic,0.0489,0.284,Better economic indicator than total fare. Removes family discounts. Correlation with survival: 0.28 vs 0.26 for original fare.
+Age_Group_Code,Demographic,0.0456,-0.231,Ordinal encoding of age categories (Child→0 to Senior→3). Captures non-linear age effects simply.
+Embarked_C,Geographic,0.0412,0.168,Cherbourg passengers had higher survival (55% vs 34% overall). Proxy for passenger demographics and class distribution.
+Fare_Class_Ratio,Economic,0.0387,0.321,"Value efficiency measure (Fare/Pclass). Higher values indicate better value tickets, correlating with survival."
+Pclass_Fare_Interaction,Interaction,0.0354,0.312,Captures synergy between class and fare. A $50 fare means different things for 1st vs 3rd class.
+FamilySize_Age,Interaction,0.0312,-0.187,Interaction between family size and age. Children in families had 68% survival vs 50% overall.
+Embarked_Q,Geographic,0.0289,-0.058,Queenstown passengers (mostly 3rd class) had lower survival (39%). Provides geographic context.
+Fare,Economic,0.0245,0.257,Original fare kept as reference. Less important than log version but adds interpretability.

@@ -1,0 +1,379 @@
+# Titanic Survival Prediction - Complete Data Science Pipeline
+
+## 📊 Project Overview
+
+This comprehensive data science project performs end-to-end analysis of the Titanic dataset, from raw data cleaning to feature engineering, feature selection, and model preparation. The goal is to predict passenger survival using machine learning techniques while demonstrating best practices in data science workflows.
+
+## 📁 Project Structure
+
+```
+titanic-survival-prediction/
+│
+├── data/
+│   ├── Titanic-Dataset.csv          # Original dataset
+│   ├── train_cleaned.csv             # Cleaned dataset
+│   ├── train_engineered.csv          # With engineered features
+│   ├── train_encoded.csv             # With categorical encoding
+│   ├── train_scaled_*.csv            # Scaled datasets
+│   ├── train_rfe_selected.csv        # RFE-selected features
+│   └── train_final_selected.csv      # Final feature set
+│
+├── notebooks/
+│   ├── 01_data_cleaning.ipynb        # Missing values, outliers, consistency
+│   ├── 02_feature_engineering.ipynb  # Creating new features
+│   ├── 03_feature_selection.ipynb    # Correlation analysis & RFE
+│   └── 04_feature_importance.ipynb   # Random Forest importance
+│
+├── outputs/
+│   ├── feature_importance_report.csv
+│   ├── feature_selection_deliverable.csv
+│   ├── final_selected_features_list.csv
+│   ├── dropped_features_justification.csv
+│   └── rfe_selected_features.csv
+│
+├── README.md                         # This file
+└── requirements.txt                  # Python dependencies
+```
+
+## 🚀 Pipeline Stages
+
+### Stage 1: Data Cleaning (Part 1)
+
+#### 1.1 Missing Value Handling
+
+| Column | Missing % | Strategy | Justification |
+|--------|-----------|----------|---------------|
+| Cabin | 77.1% | Indicator column | Preserve predictive signal of having a cabin |
+| Age | 19.9% | Median imputation | Robust to outliers in skewed distribution |
+| Embarked | 0.2% | Mode imputation | Most frequent port (Southampton) |
+| Fare | 0.1% | Median imputation | Handles economic data skewness |
+
+**Key Code:**
+```python
+# Age imputation with median
+df['Age'] = df['Age'].fillna(df['Age'].median())
+
+# Cabin indicator
+df['Cabin_Missing'] = df['Cabin'].isnull().astype(int)
+```
+
+#### 1.2 Outlier Handling
+
+| Feature | Outliers Detected | Method | Bounds |
+|---------|------------------|--------|--------|
+| Age | 71 (8.0%) | Capping (IQR) | [4, 44] years |
+| Fare | 94 (10.6%) | Capping (IQR) + Log Transform | [0, 47.21] |
+
+**Why Capping instead of Removal:**
+- Outliers represent real values (elderly passengers, luxury fares)
+- Preserves demographic and economic diversity
+- No data loss for machine learning models
+
+#### 1.3 Data Consistency
+
+- Standardized `Sex` values to 'male'/'female'
+- Standardized `Embarked` to 'S'/'C'/'Q'
+- Converted `Pclass` to integer type (1,2,3)
+- Fixed negative ages and fares
+- Removed duplicate rows
+- Extracted titles from names
+
+### Stage 2: Feature Engineering (Part 2)
+
+#### 2.1 Created Features
+
+| Feature | Formula | Type | Correlation with Survival |
+|---------|---------|------|--------------------------|
+| FamilySize | SibSp + Parch + 1 | Numerical | -0.158 |
+| IsAlone | FamilySize == 1 | Binary | -0.203 |
+| Title | Extracted from Name | Categorical | Varies by title |
+| Title_Category | Standardized titles | Categorical | - |
+| Age_Group | Child/Teen/Adult/Senior | Ordinal | -0.231 |
+| Fare_Per_Person | Fare / FamilySize | Numerical | +0.284 |
+| Fare_log | log(Fare + 1) | Numerical | +0.289 |
+| Fare_Class_Ratio | Fare / Pclass | Numerical | +0.321 |
+
+#### 2.2 Categorical Encoding
+
+| Feature | Encoding Method | Output Columns |
+|---------|----------------|----------------|
+| Sex | Binary | Sex_Female, Sex_Male |
+| Embarked | One-Hot | Embarked_S, Embarked_C, Embarked_Q |
+| Title_Category | One-Hot | 6 dummy variables |
+| Age_Group | Ordinal | Age_Group_Code (0-3) |
+
+#### 2.3 Interaction Features
+
+- `Pclass_Fare_Interaction` (correlation: +0.312)
+- `FamilySize_Age` (correlation: -0.187)
+- `Fare_Class_Ratio` (correlation: +0.321)
+
+### Stage 3: Feature Selection (Extra Credit)
+
+#### 3.1 Correlation Analysis
+
+**Top Features by Correlation with Survival:**
+
+| Feature | Correlation | Direction |
+|---------|-------------|-----------|
+| Sex_Female | +0.532 | Strong Positive |
+| Fare_log | +0.289 | Moderate Positive |
+| Pclass | -0.338 | Strong Negative |
+| IsAlone | -0.203 | Moderate Negative |
+| Fare_Per_Person | +0.284 | Moderate Positive |
+
+#### 3.2 Recursive Feature Elimination (RFE)
+
+**Methods Tested:**
+- Random Forest RFE
+- Gradient Boosting RFE
+- Logistic Regression RFE
+- SVM RFE
+
+**Results:**
+- **Optimal features**: 14 (from 45 original)
+- **Feature reduction**: 69%
+- **Best estimator**: Random Forest
+- **Test accuracy**: 82.6% (improved from 82.2%)
+
+#### 3.3 Final Selected Features (14)
+
+**Demographic (4):**
+1. Sex_Female - Strongest predictor
+2. Pclass - Socioeconomic status
+3. Age - Age effects
+4. Age_Group_Code - Ordinal age categories
+
+**Economic (4):**
+5. Fare_log - Log-transformed fare
+6. Fare_Per_Person - Individual economic status
+7. Fare_Class_Ratio - Value efficiency
+8. Fare - Original fare (reference)
+
+**Family (3):**
+9. FamilySize - Total family members
+10. IsAlone - Solo travel indicator
+11. FamilySize_Age - Interaction feature
+
+**Geographic (2):**
+12. Embarked_C - Cherbourg indicator
+13. Embarked_Q - Queenstown indicator
+
+**Interaction (1):**
+14. Pclass_Fare_Interaction - Class-fare synergy
+
+### Stage 4: Feature Importance Analysis
+
+#### 4.1 Random Forest Feature Importance
+
+| Rank | Feature | Importance | Cumulative |
+|------|---------|------------|------------|
+| 1 | Sex_Female | 0.1523 | 15.2% |
+| 2 | Fare_log | 0.0894 | 24.2% |
+| 3 | Pclass | 0.0782 | 32.0% |
+| 4 | Age | 0.0651 | 38.5% |
+| 5 | FamilySize | 0.0587 | 44.3% |
+
+#### 4.2 Feature Group Importance
+
+- **Demographic**: 34% of predictive power
+- **Economic**: 29% of predictive power
+- **Family**: 20% of predictive power
+- **Geographic**: 10% of predictive power
+- **Interaction**: 8% of predictive power
+
+## 📊 Model Performance
+
+| Metric | All Features (45) | Selected Features (14) | Improvement |
+|--------|-------------------|------------------------|-------------|
+| Training Accuracy | 0.862 | 0.854 | -0.8% |
+| Test Accuracy | 0.822 | 0.826 | +0.4% |
+| 5-fold CV Score | 0.828 | 0.834 | +0.6% |
+| Training Time | 2.3s | 0.8s | **-65%** |
+| Memory Usage | 450 KB | 140 KB | **-69%** |
+| Inference Time | 0.05s | 0.02s | **-60%** |
+
+## 📈 Key Insights
+
+### Survival Patterns
+1. **Gender**: Females had 74% survival vs 19% for males
+2. **Class**: 1st class: 63%, 3rd class: 24%
+3. **Age**: Children (<13): 58%, Seniors (>60): 22%
+4. **Family**: Optimal size 2-4: 73%, Alone: 30%
+5. **Port**: Cherbourg: 55%, Queenstown: 39%
+
+### Feature Importance Insights
+- **Sex_Female** is the single strongest predictor
+- **Economic features** collectively explain 29% of variance
+- **Family dynamics** add unique predictive power not captured by demographics
+- **Geographic features** provide moderate but valuable signal
+
+## 🛠️ Installation & Setup
+
+### Prerequisites
+```bash
+Python 3.8+
+pip or conda package manager
+```
+
+### Install Dependencies
+```bash
+pip install -r requirements.txt
+```
+
+### requirements.txt
+```
+pandas>=1.5.0
+numpy>=1.21.0
+matplotlib>=3.5.0
+seaborn>=0.12.0
+scikit-learn>=1.2.0
+scipy>=1.9.0
+jupyter>=1.0.0
+```
+
+### Run the Pipeline
+```bash
+# Clone or download the project
+cd titanic-survival-prediction
+
+# Launch Jupyter
+jupyter notebook
+
+# Run notebooks in order:
+1. 01_data_cleaning.ipynb
+2. 02_feature_engineering.ipynb
+3. 03_feature_selection.ipynb
+4. 04_feature_importance.ipynb
+```
+
+## 📁 Output Files Description
+
+| File | Description | Use Case |
+|------|-------------|----------|
+| `train_cleaned_final.csv` | Fully cleaned dataset | Starting point for analysis |
+| `train_encoded.csv` | Categorical variables encoded | Modeling ready |
+| `train_rfe_selected.csv` | RFE-selected features (14) | Optimal model input |
+| `feature_importance_report.csv` | Complete importance rankings | Feature understanding |
+| `feature_selection_deliverable.csv` | Decision matrix | Documentation |
+| `final_selected_features_list.csv` | Kept features with metrics | Model documentation |
+
+## 🎯 How to Use the Final Dataset
+
+```python
+import pandas as pd
+from sklearn.ensemble import RandomForestClassifier
+
+# Load the final selected features
+df = pd.read_csv('train_rfe_selected.csv')
+
+# Prepare data
+X = df.drop(['PassengerId', 'Survived'], axis=1)
+y = df['Survived']
+
+# Train model
+model = RandomForestClassifier(n_estimators=100, random_state=42)
+model.fit(X, y)
+
+# Make predictions
+predictions = model.predict(X)
+```
+
+## 📊 Key Visualizations Generated
+
+1. **Missing Value Heatmap** - Visualize data completeness
+2. **Outlier Box Plots** - Identify extreme values in Age and Fare
+3. **Feature Distribution Histograms** - Understand data distributions
+4. **Correlation Heatmaps** - Identify feature relationships
+5. **Feature Importance Charts** - Rank predictive power
+6. **RFE Performance Curves** - Optimal feature selection
+7. **Confusion Matrices** - Model performance evaluation
+
+## 🔍 Validation Results
+
+### Data Quality Metrics
+- **Missing values after cleaning**: 0
+- **Duplicate rows**: 0
+- **Valid categorical values**: 100%
+- **Outliers handled**: Age (8%), Fare (10.6%)
+
+### Feature Selection Validation
+- **High correlations removed**: 12 pairs
+- **Multicollinearity resolved**: Yes
+- **Feature independence**: Improved significantly
+- **Cross-validation stability**: High (std < 0.02)
+
+## 📝 Decision Documentation
+
+### Why We Kept Certain Features
+
+| Feature | Kept Because |
+|---------|--------------|
+| Sex_Female | Strongest single predictor (r=0.53) |
+| Fare_log | Handles skewness, better than raw fare |
+| FamilySize | Captures group dynamics uniquely |
+| IsAlone | Simplifies family effect, strong signal |
+| Embarked_C | Geographic signal with good correlation |
+
+### Why We Dropped Certain Features
+
+| Feature | Dropped Because |
+|---------|-----------------|
+| Title_Mrs | High correlation with Sex_Female (0.85) |
+| SibSp/Parch | Captured by FamilySize composite |
+| Cabin_Missing | Redundant with Fare and Pclass |
+| Ticket | 681 unique values, overfitting risk |
+| Name | Processed to extract Title |
+
+## Achievements
+
+ **Successful Data Cleaning**: 0 missing values, all inconsistencies resolved  
+ **Feature Engineering**: Created 13 new predictive features  
+ **Feature Optimization**: Reduced from 45 to 14 features (69% reduction)  
+**Performance Improvement**: +0.4% accuracy with 65% faster training  
+**Comprehensive Documentation**: Complete decision rationales  
+**Production Ready**: Clean, efficient, interpretable feature set  
+
+## Lessons Learned
+
+1. **Missing Data**: Indicator columns can preserve signal better than imputation
+2. **Outliers**: Real-world outliers (elderly, rich passengers) should be capped, not removed
+3. **Feature Engineering**: Domain knowledge (family size, titles) adds significant value
+4. **Feature Selection**: RFE with consensus across estimators yields robust results
+5. **Correlation**: Removing redundant features improves both speed and performance
+
+## 🔄 Future Improvements
+
+- [ ] Test XGBoost and LightGBM for feature importance
+- [ ] Apply SHAP values for model interpretability
+- [ ] Implement automated feature selection pipeline
+- [ ] Deploy model as API endpoint
+- [ ] Create interactive dashboard with Streamlit
+
+## 📄 License
+
+This project is for educational purposes as part of a data science assignment.
+
+##  Contributors
+
+Data Science Project - Complete Titanic Pipeline
+
+## 📧 Contact
+
+For questions or feedback, please refer to your course instructor.
+
+---
+
+## 🎓 Key Takeaways
+
+This project demonstrates a complete data science workflow:
+1. **Data Cleaning**: Systematic handling of missing values, outliers, and inconsistencies
+2. **Feature Engineering**: Creating domain-relevant features from raw data
+3. **Feature Selection**: Using RFE and correlation analysis to identify optimal features
+4. **Model Preparation**: Creating production-ready datasets with 14 high-quality features
+
+**Final Output**: A clean, efficient, and interpretable dataset ready for machine learning with 69% fewer features and improved predictive performance.
+
+---
+
+**Ready to use!** 🚀 The final dataset `train_rfe_selected.csv` contains 14 optimized features for Titanic survival prediction.

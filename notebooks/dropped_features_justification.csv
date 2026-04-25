@@ -1,0 +1,16 @@
+Feature,Feature_Type,Removal_Reason,Justification
+Embarked_S,Geographic,Multicollinearity / Dummy Trap,"Redundant with other Embarked features (dummy variable trap). S is reference category, its information is implicit when C and Q are both 0."
+Title_Mrs,Demographic,High Correlation (>0.8),High correlation with Sex_Female (0.85). Adds redundant information. Sex_Female captures the same signal more generally.
+Title_Mr,Demographic,High Correlation (>0.8),High correlation with Sex_Male (0.90). Redundant with gender information.
+Title_Miss,Demographic,Redundant Signal,Correlated with both Sex_Female and Age_Group. Signal captured by combination of gender and age.
+Title_Master,Demographic,Low Importance + Small Sample,"Low importance (0.01) and represents only 40 passengers. Overfitting risk. Signal captured by Age_Group=""Child"" for males."
+Title_Officer,Demographic,Low Importance (<0.01),Very low importance (0.008). Only 23 passengers. High risk of overfitting without meaningful predictive power.
+Title_Royalty,Demographic,Extremely Rare (<10 samples),Extremely low frequency (6 passengers). Negligible importance (0.004). Signal not generalizable.
+Title_Other,Demographic,No Clear Interpretation,Catch-all category with no clear meaning. Low predictive value.
+SibSp,Family,Redundant (Captured by FamilySize),Signal captured by FamilySize (SibSp+Parch+1). Individual component less informative than total family size.
+Parch,Family,Redundant (Captured by FamilySize),"Similar to SibSp, signal captured by FamilySize. Individual component adds little beyond total."
+Fare_Per_Person_log,Economic,High Correlation (>0.85),Very high correlation with Fare_log (0.89). Redundant transformation. Original Fare_log sufficient.
+Age_squared,Interaction,Marginal Improvement,Polynomial feature adds complexity without significant gain. Tree models capture non-linearity naturally.
+Cabin_Missing,Derived,Redundant with Class/Economic features,Moderate importance but signal captured by Fare and Pclass (cabin availability correlates with class).
+SES_Score,Composite,Less Interpretable than Components,"Composite score, but individual components (Fare, Pclass) provide more interpretable signal."
+WCF_Score,Composite,Redundant with Gender+Age,Signal captured by Sex_Female and Age_Group combination. Binary score loses nuance.
